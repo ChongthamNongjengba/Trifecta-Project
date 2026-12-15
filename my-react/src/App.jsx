@@ -1,27 +1,76 @@
-import { useState } from "react";
-import "./App.css";
-import Navbar from "./components/Navbar";
+import { lazy, Suspense } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+
+import Sidebar from "./components/Sidebar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
-import Daily from "./pages/Daily";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Health from "./pages/Health";
-import Skin from "./pages/Skin";
+
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Health = lazy(() => import("./pages/Health"));
+const Skin = lazy(() => import("./pages/Skin"));
+const Nutrition = lazy(() => import("./pages/Nutrition"));
+const Mind = lazy(() => import("./pages/Mind"));
+const Daily = lazy(() => import("./pages/Daily"));
+const Saved = lazy(() => import("./pages/Saved"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() {
-  const [page, setPage] = useState("home");
+  const location = useLocation();
 
   return (
-    <div>
-      <Navbar setPage={setPage} />
+    <Sidebar>
+      <ErrorBoundary key={location.pathname}>
+        <Suspense
+          fallback={
+            <p className="text-center text-gray-500 p-10">
+              Loading page...
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-      {page === "home" && <Home setPage={setPage} />}
-      {page === "daily" && <Daily />}
-      {page === "signup" && <Signup />}
-      {page === "login" && <Login />}
-      {page === "health" && <Health />}
-      {page === "skin" && <Skin />}
-    </div>
+            <Route path="/login" element={<Login />} />
+
+            <Route path="/signup" element={<Signup />} />
+
+            <Route
+              path="/health"
+              element={<ProtectedRoute><Health /></ProtectedRoute>}
+            />
+
+            <Route
+              path="/skin"
+              element={<ProtectedRoute><Skin /></ProtectedRoute>}
+            />
+
+            <Route
+              path="/nutrition"
+              element={<ProtectedRoute><Nutrition /></ProtectedRoute>}
+            />
+
+            <Route
+              path="/mind"
+              element={<ProtectedRoute><Mind /></ProtectedRoute>}
+            />
+
+            <Route
+              path="/daily"
+              element={<ProtectedRoute><Daily /></ProtectedRoute>}
+            />
+
+            <Route
+              path="/saved"
+              element={<ProtectedRoute><Saved /></ProtectedRoute>}
+            />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+    </Sidebar>
   );
 }
 
